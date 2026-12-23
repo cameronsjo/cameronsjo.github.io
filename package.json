@@ -19,7 +19,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
     "@cameronsjo/artificer": "^0.29.1",
-    "astro": "^7.4.7"
+    "astro": "^7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
