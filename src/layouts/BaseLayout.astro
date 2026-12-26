@@ -107,7 +107,40 @@ const { title, description } = Astro.props;
       (async () => {
         if (!window.Whimsy) await import('@cameronsjo/artificer/whimsy.js');
         window.Whimsy?.greeting();
+        await document.fonts.ready;
+        clearStarsFromText();
       })();
+
+      // Artificer scatters its stars over the whole band, and one beside a word
+      // reads as a stray dot. Hide each star that touches a line of text. The
+      // observer runs this again when the text rewraps, and when a switch to
+      // dark mode first shows the stars.
+      function clearStarsFromText() {
+        const sky = document.querySelector('.sky');
+        const layer = sky?.querySelector('.whimsy-sky__stars');
+        if (!sky || !layer) return;
+        const gap = 10;
+        const update = () => {
+          const lines = Array.from(sky.querySelectorAll('.column a, .column p, .column h1'))
+            .flatMap((el) => {
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              return Array.from(range.getClientRects());
+            });
+          layer.querySelectorAll<HTMLElement>('.whimsy-star').forEach((star) => {
+            const s = star.getBoundingClientRect();
+            const touches = lines.some(
+              (l) =>
+                s.right > l.left - gap &&
+                s.left < l.right + gap &&
+                s.bottom > l.top - gap &&
+                s.top < l.bottom + gap,
+            );
+            star.style.visibility = touches ? 'hidden' : '';
+          });
+        };
+        new ResizeObserver(update).observe(layer);
+      }
     </script>
   </body>
 </html>

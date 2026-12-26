@@ -26,7 +26,9 @@ theme switch and the page title have no styles.
   overrode Artificer's own.
 
 **Added.** The shared night sky with a sunrise (`data-whimsy="sky"`,
-`.whimsy-sky--dawn`) behind the header and title. Dark mode only.
+`.whimsy-sky--dawn`) behind the header and title. Dark mode only. A short script
+in `BaseLayout.astro` hides the stars that touch the text, because one beside a
+word reads as a stray dot. Artificer has no option for that.
 
 **Kept local.** `.row`: Artificer's `.list-group__item` is one line and has no
 name and description layout.
