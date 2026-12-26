@@ -22,9 +22,8 @@ const { title, description } = Astro.props;
         Artificer system via the `artificer.theme` localStorage key. This
         inline bootstrap ONLY sets the initial data-theme attribute before
         first paint — default dark on a first visit (deliberately overriding
-        prefers-color-scheme), or whatever mode was last pinned. Binding the
-        toggle button (glyph injection, aria-label narration, the
-        dark → light → auto cycle, live OS tracking in auto) is
+        prefers-color-scheme), or whatever mode was last pinned. Filling the
+        theme switch in the footer, and following the OS in auto, is
         @cameronsjo/artificer/theme.js's job, loaded below.
 
         A first-time visitor (no stored key) MUST have 'dark' WRITTEN to the
@@ -69,12 +68,18 @@ const { title, description } = Astro.props;
     </script>
   </head>
   <body>
-    <div class="topline" aria-hidden="true"></div>
-    <div class="shell mx-auto flex min-h-screen max-w-2xl flex-col px-5">
-      <Header />
-      <main class="py-6">
-        <slot />
-      </main>
+    {/* The night sky every Artificer site shares, with a sunrise on its edge.
+        Dark mode only: in light mode this band is the plain page. */}
+    <div class="sky whimsy-sky--dawn" data-whimsy="sky">
+      <div class="column">
+        <Header />
+        <slot name="hero" />
+      </div>
+    </div>
+    <main class="column">
+      <slot />
+    </main>
+    <div class="column">
       <Footer />
     </div>
     {/* Cloudflare Web Analytics — cookieless, hostname-scoped to

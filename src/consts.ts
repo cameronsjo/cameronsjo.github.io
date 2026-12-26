@@ -5,8 +5,11 @@ export const SITE_TITLE = 'Cameron Sjo';
 // supplies the burnished accent stop; a literal one here double-stops it.
 export const SITE_WORDMARK = 'cameron';
 
-export const SITE_DESCRIPTION =
-  'Principal Software Engineer in AI security. I build things, then tune them until they sing.';
+// The page title and the line above it. Together they are the description
+// that search results and link previews show.
+export const SITE_ROLE = 'Principal Software Engineer in AI security.';
+export const SITE_TAGLINE = 'I build things, then tune them until they sing.';
+export const SITE_DESCRIPTION = `${SITE_ROLE} ${SITE_TAGLINE}`;
 
 export const GITHUB_URL = 'https://github.com/cameronsjo';
 

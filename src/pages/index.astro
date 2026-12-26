@@ -1,47 +1,51 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_TITLE, SITE_DESCRIPTION, GITHUB_URL, PROJECTS } from '../consts';
+import {
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  SITE_ROLE,
+  SITE_TAGLINE,
+  GITHUB_URL,
+  PROJECTS,
+} from '../consts';
 
-const num = (i: number) => String(i + 1).padStart(2, '0');
 const slug = (href: string) => href.replace(/^\//, '');
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
-  <h1 class="tagline reveal" style="--i: 0">{SITE_DESCRIPTION}</h1>
+  <div class="hero" slot="hero">
+    <p class="hero__role">{SITE_ROLE}</p>
+    <h1 class="t-display">{SITE_TAGLINE}</h1>
+  </div>
 
-  {/* The launcher — a ⌘K-style command palette as the centerpiece. This is a
-      TOOL surface (you came to jump somewhere), so mono throughout is
-      intentional. Progressive enhancement: without JS it is a plain list of
-      working links; the script below layers fuzzy filtering + keyboard nav on top.
-      Fed by PROJECTS; hrefs are absolute root paths to separate deployments. */}
-  <section class="launcher reveal" style="--i: 1" aria-label="Jump to a destination">
-    <div class="launcher__prompt">
+  {/* The launcher: type to filter, or read down the list. Without JavaScript it
+      is a plain list of working links; the script below adds the filtering and
+      the keyboard shortcuts. Fed by PROJECTS; hrefs are absolute root paths to
+      separate deployments. */}
+  <section class="launcher" aria-label="Jump to a destination">
+    <div class="search">
       <label class="launcher__caret" for="launcher-input" aria-hidden="true">›</label>
       <input
         id="launcher-input"
-        class="launcher__input"
         type="text"
         placeholder="jump to…"
         autocomplete="off"
         spellcheck="false"
         aria-label="Filter destinations"
       />
-      <kbd class="launcher__kbd" data-launcher-hint>/</kbd>
+      <kbd data-launcher-hint>/</kbd>
     </div>
     <ul id="launcher-list" class="launcher__list" role="list" aria-label="Destinations">
       {
-        PROJECTS.map((p, i) => (
+        PROJECTS.map((p) => (
           <li>
             <a
               class="row"
               href={p.href}
               data-search={`${slug(p.href)} ${p.title} ${p.blurb}`.toLowerCase()}
             >
-              <span class="row__num">{num(i)}</span>
-              <span class="row__main">
-                <span class="row__name">{slug(p.href)}</span>
-                <span class="row__desc">{p.blurb}</span>
-              </span>
+              <span class="row__name">{slug(p.href)}</span>
+              <span class="row__desc">{p.blurb}</span>
               <span class="row__go" aria-hidden="true">→</span>
             </a>
           </li>
@@ -54,7 +58,7 @@ const slug = (href: string) => href.replace(/^\//, '');
     </p>
   </section>
 
-  <p class="bio reveal" style="--i: 2">
+  <p class="bio">
     I'm Cameron Sjo — threat modeling for LLM-based systems by day, building
     self-hosted, privacy-first tools the rest of the time. The code is on <a
       href={GITHUB_URL}>GitHub</a>.
@@ -181,194 +185,114 @@ const slug = (href: string) => href.replace(/^\//, '');
 </script>
 
 <style>
-  /* Tool surface — mono throughout, justified: this is a launcher, not a
-     document. Tokens only; the launcher is built from scratch because this
-     repo (a downstream Artificer consumer) ships no .palette/.card utility.
-     Named .launcher, not .palette — artificer.css defines its own unscoped
-     .palette recipe (fixed-position command-palette overlay); Astro's
-     scoped <style> would not shield this element from that global rule. */
-  /* The page's one <h1>. Mono display type, so it drops the sans body's
-     word-spacing: JetBrains Mono already gives each space a full cell, and
-     the extra 0.16em reads as double spaces. */
-  .tagline {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: clamp(1.35rem, 3.6vw, 1.85rem);
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    word-spacing: normal;
-    color: var(--fg);
-    max-width: 30ch;
-    margin: var(--s-lg) 0 var(--s-2xl);
-    text-wrap: balance;
+  /* Artificer 2.0: lines group things, not boxes. The one thing you type into
+     (.search, from Artificer) sits a step down; the list is rows and hairlines. */
+  .hero {
+    padding: var(--s-2xl) 0;
   }
-
-
-  /* word-spacing: same reason as .tagline — the launcher's chrome is mono.
-     .row__desc restores the body spacing for its sans prose. */
-  .launcher {
-    word-spacing: normal;
-    background: var(--bg-overlay);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    transition: border-color var(--dur-fast) var(--ease);
-  }
-  .launcher:focus-within {
-    border-color: var(--accent);
-  }
-
-  .launcher__prompt {
-    display: flex;
-    align-items: center;
-    gap: var(--s-sm);
-    padding: var(--s-md) var(--s-lg);
-    border-bottom: 1px solid var(--border);
-    font-family: var(--font-mono);
+  .hero__role {
+    margin: 0 0 var(--s-sm);
+    font-family: var(--font-interface);
+    font-size: var(--t-label-md-size);
     color: var(--fg-secondary);
+  }
+  .hero h1 {
+    max-width: 16ch;
+    margin: 0;
+  }
+
+  .launcher {
+    margin-top: var(--s-lg);
   }
   .launcher__caret {
-    color: var(--accent);
+    font-family: var(--font-mono);
     font-weight: 700;
+    color: var(--accent);
   }
-  .launcher__input {
-    flex: 1;
-    min-width: 0;
-    background: transparent;
-    border: none;
-    color: var(--fg);
-    font-family: var(--font-mono);
-  }
-  .launcher__input::placeholder {
-    color: var(--fg-secondary);
-    opacity: 0.7;
-  }
-  /* Restore a real focus indicator on the input itself — the container's
-     :focus-within border shift is a hint, not the focused control's ring. */
-  .launcher__input:focus-visible {
-    outline: var(--focus-width) solid var(--accent);
-    outline-offset: var(--focus-offset);
-    border-radius: var(--radius-sm);
-  }
-  .launcher__kbd {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    padding: 2px 6px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--steel);
-    white-space: nowrap;
+
+  /* A phone has no ⌘K. */
+  @media (max-width: 640px), (pointer: coarse) {
+    .search > kbd {
+      display: none;
+    }
   }
 
   .launcher__list {
     list-style: none;
     margin: 0;
-    padding: var(--s-xs);
+    padding: 0;
   }
-  /* Two-line rows: name over blurb. The single-line layout truncated every
-     blurb to a few words at desktop width and dropped it entirely on phones. */
+  .launcher__list > li {
+    border-bottom: 1px solid var(--border);
+  }
+
   .row {
     display: grid;
-    grid-template-columns: 2.5rem 1fr auto;
+    grid-template-columns: 16rem 1fr 1rem;
     align-items: baseline;
     gap: var(--s-md);
-    padding: var(--s-sm) var(--s-md);
-    border-radius: var(--radius-md);
-    font-family: var(--font-mono);
+    padding: var(--s-md) 0;
     color: var(--fg);
     text-decoration: none;
-    transition: background var(--dur-fast) var(--ease);
   }
   .row:hover,
   .row:focus-visible {
-    background: var(--bg-raised);
     text-decoration: none;
   }
-  .row__num {
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    color: var(--steel);
-  }
-  .row__main {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-xs);
-    min-width: 0;
-  }
+  /* The name is the path you land on, so it is set in mono like other data. */
   .row__name {
+    font-family: var(--font-mono);
+    font-size: var(--t-body-md-size);
     font-weight: 700;
     overflow-wrap: anywhere;
     transition: color var(--dur-fast) var(--ease);
+  }
+  .row__desc {
+    font-size: var(--t-body-md-size);
+    line-height: var(--t-body-md-lh);
+    color: var(--fg-secondary);
+  }
+  .row__go {
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease);
   }
   .row:hover .row__name,
   .row:focus-visible .row__name {
     color: var(--accent);
   }
-  /* The blurb is prose, so it takes the sans body face. */
-  .row__desc {
-    font-family: var(--font-sans);
-    word-spacing: var(--word-spacing-body);
-    font-size: var(--t-body-md-size);
-    line-height: 1.45;
-    color: var(--fg-secondary);
-  }
-  .row__go {
-    color: var(--steel);
-    opacity: 0;
-    transition:
-      opacity var(--dur-fast) var(--ease),
-      transform var(--dur-fast) var(--ease);
-  }
   .row:hover .row__go,
   .row:focus-visible .row__go {
     opacity: 1;
-    color: var(--accent);
-    transform: translateX(3px);
   }
 
   .launcher__empty {
     margin: 0;
-    padding: var(--s-md) var(--s-lg);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
+    padding: var(--s-md) 0;
+    font-size: var(--t-body-md-size);
     color: var(--fg-secondary);
   }
   .launcher__empty b {
     color: var(--fg);
-    font-weight: 700;
   }
 
-  /* Prose — sans body face, per the document-surface default. */
   .bio {
-    font-size: var(--t-body-lg-size);
-    line-height: 1.6;
+    margin: var(--s-xl) 0;
     color: var(--fg-secondary);
-    max-width: 64ch;
-    margin: var(--s-xl) 0 0;
-  }
-  .bio a {
-    color: var(--accent);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .launcher,
-    .row,
-    .row__go {
-      transition: none;
-    }
-    .row__go {
-      opacity: 1;
-    }
-    .row:hover .row__go,
-    .row:focus-visible .row__go {
-      transform: none;
-    }
-  }
-
-  @media (max-width: 520px) {
+  /* Phones: name over description, arrow at the end of both. */
+  @media (max-width: 640px) {
     .row {
-      grid-template-columns: 2rem 1fr auto;
-      gap: var(--s-sm);
+      grid-template-columns: 1fr 1rem;
+      gap: var(--s-xs) var(--s-md);
+    }
+    .row__desc {
+      grid-area: 2 / 1;
+    }
+    .row__go {
+      grid-area: 1 / 2 / 3 / 3;
+      align-self: center;
     }
   }
 </style>

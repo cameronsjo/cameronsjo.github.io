@@ -3,6 +3,34 @@
 How this project bends the Artificer design system, and why. Each entry mirrors a
 feedback issue filed upstream.
 
+## 2026-12-26: 0.29.1 to 2.0 (unreleased)
+
+Artificer 2.0 is merged upstream but not on npm yet, so `package.json` still
+says `^0.29.1`. **Bump it to the 2.0 release before merging.** On 0.29.1 the
+theme switch and the page title have no styles.
+
+**From the upgrade notes.**
+
+- The theme button in the header is now `.theme-switch`, last on the page.
+- The page title is `.t-display`. The role moved to a small line above it.
+- The launcher lost its box. The search field is Artificer's `.search`; the
+  list is rows with a line under each.
+
+**Dropped from this repo.**
+
+- The `01` to `07` row numbers. They carried no information.
+- The 600ms page-load reveal. Artificer allows 300ms and never animates arrival.
+- The hand-made paper grain and the gold and purple line across the top. The
+  sky replaces both, and Artificer allows one of these per page.
+- The `html`, heading, `code` and `:focus-visible` rules in `global.css`. They
+  overrode Artificer's own.
+
+**Added.** The shared night sky with a sunrise (`data-whimsy="sky"`,
+`.whimsy-sky--dawn`) behind the header and title. Dark mode only.
+
+**Kept local.** `.row`: Artificer's `.list-group__item` is one line and has no
+name and description layout.
+
 ## 2026-10-12 — 0.22.1 → 0.27.0, launcher polish
 
 **Ledger walk.** `primitives.json` at 0.27.0 records one breaking event in the

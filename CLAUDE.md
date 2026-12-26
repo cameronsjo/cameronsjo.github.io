@@ -6,18 +6,16 @@ This project uses the **Artificer** design system. Read this file before making 
 > itself.** It's `cameronsjo.github.io` — the root landing page, a document /
 > wayfinding surface in the Artificer voice. The rules that matter here are the
 > **Hard rules**, the **token cheatsheet**, the **surface decision** (this is a
-> *document* surface — sans body, mono headlines), the **Whimsy doctrine**, and
+> *document* surface, body face for titles and text), the **Whimsy doctrine**, and
 > the **a11y / voice checklists** below. Honor those.
 >
 > The **ownership / lane** sections (Scope, Ownership lanes, Working with
 > upstream artifacts, the Obsidian/theme/`build.mjs` material) describe the
 > *artificer-design-system repo* and do **not** apply here — this repo owns no
 > tokens, mints no palette values, and ships no themes. The design treatment is
-> **mirrored**: tokens from `_palette.json`, the editorial composition layer
-> (`src/styles/global.css`) copied from the blog, minus the index-entry rules
-> this page doesn't use, and the whimsy layer
-> (`src/styles/whimsy.css`) copied from the canonical `artificer-design-system/
-> src/artificer-whimsy.css`. Any palette / token / role change happens
+> **consumed**: `@cameronsjo/artificer` from npm supplies the tokens, fonts,
+> components and whimsy, and `src/styles/global.css` only lays the page out.
+> Any palette, token or role change happens
 > **upstream** in the design-system repo, then re-mirrors down — never edit a
 > hex here to "fix" a color. The provenance rationale lives in that repo at
 > `docs/field-reports/homepage-mirror-and-the-unowned-editorial-layer.md`.
