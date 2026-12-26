@@ -2,6 +2,7 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import StargazerScene from '../components/StargazerScene.astro';
 import '@cameronsjo/artificer/artificer.css';
 import '@cameronsjo/artificer/whimsy.css';
 import '../styles/global.css';
@@ -22,9 +23,8 @@ const { title, description } = Astro.props;
         Artificer system via the `artificer.theme` localStorage key. This
         inline bootstrap ONLY sets the initial data-theme attribute before
         first paint — default dark on a first visit (deliberately overriding
-        prefers-color-scheme), or whatever mode was last pinned. Binding the
-        toggle button (glyph injection, aria-label narration, the
-        dark → light → auto cycle, live OS tracking in auto) is
+        prefers-color-scheme), or whatever mode was last pinned. Filling the
+        theme switch in the footer, and following the OS in auto, is
         @cameronsjo/artificer/theme.js's job, loaded below.
 
         A first-time visitor (no stored key) MUST have 'dark' WRITTEN to the
@@ -69,14 +69,21 @@ const { title, description } = Astro.props;
     </script>
   </head>
   <body>
-    <div class="topline" aria-hidden="true"></div>
-    <div class="shell mx-auto flex min-h-screen max-w-2xl flex-col px-5">
-      <Header />
-      <main class="py-6">
-        <slot />
-      </main>
+    {/* The night sky every Artificer site shares, with a sunrise on its edge.
+        Dark mode only: in light mode this band is the plain page. */}
+    <div class="sky whimsy-sky--dawn" data-whimsy="sky">
+      <div class="column">
+        <Header />
+        <slot name="hero" />
+      </div>
+    </div>
+    <main class="column">
+      <slot />
+    </main>
+    <div class="column">
       <Footer />
     </div>
+    <StargazerScene />
     {/* Cloudflare Web Analytics — cookieless, hostname-scoped to
         cameronsjo.github.io (one token covers the root and every /<repo>
         property linked from PROJECTS in src/consts.ts).
@@ -102,7 +109,40 @@ const { title, description } = Astro.props;
       (async () => {
         if (!window.Whimsy) await import('@cameronsjo/artificer/whimsy.js');
         window.Whimsy?.greeting();
+        await document.fonts.ready;
+        clearStarsFromText();
       })();
+
+      // Artificer scatters its stars over the whole band, and one beside a word
+      // reads as a stray dot. Hide each star that touches a line of text. The
+      // observer runs this again when the text rewraps, and when a switch to
+      // dark mode first shows the stars.
+      function clearStarsFromText() {
+        const sky = document.querySelector('.sky');
+        const layer = sky?.querySelector('.whimsy-sky__stars');
+        if (!sky || !layer) return;
+        const gap = 10;
+        const update = () => {
+          const lines = Array.from(sky.querySelectorAll('.column a, .column p, .column h1'))
+            .flatMap((el) => {
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              return Array.from(range.getClientRects());
+            });
+          layer.querySelectorAll<HTMLElement>('.whimsy-star').forEach((star) => {
+            const s = star.getBoundingClientRect();
+            const touches = lines.some(
+              (l) =>
+                s.right > l.left - gap &&
+                s.left < l.right + gap &&
+                s.bottom > l.top - gap &&
+                s.top < l.bottom + gap,
+            );
+            star.style.visibility = touches ? 'hidden' : '';
+          });
+        };
+        new ResizeObserver(update).observe(layer);
+      }
     </script>
   </body>
 </html>

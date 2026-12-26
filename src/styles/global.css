@@ -1,127 +1,54 @@
 @import "tailwindcss";
 @import "@cameronsjo/artificer/tailwind.css";
 
-/* Fonts and Tailwind v4 @theme vars are provided by @cameronsjo/artificer. */
+/* Artificer owns the fonts, colors, spacing, focus rings and reduced motion.
+   This file only lays the page out. */
 
-/* ── Site-specific base ──────────────────────────────────────────────────
-   @cameronsjo/artificer (artificer.css) owns the full semantic palette, the
-   [data-theme] flip, color-scheme, spacing/radius/easing tokens, and the
-   html/body background·color·letter-spacing·body-face. Everything below is
-   the editorial layer this site stacks on top of that. */
-
-html {
-  /* 16px is the rem/clamp() anchor this site's headings are sized against.
-     artificer's `html { font-size: 100% }` resolves to the same value; pin
-     it so the editorial type scale stays explicit. font-family is preflight
-     insurance; word-spacing applies the body var artificer defines but never
-     itself uses. Background/color/letter-spacing/transition come from
-     artificer's `html, body` rule. */
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.65;
-  word-spacing: var(--word-spacing-body);
-}
-
+/* A page to read, so body text is 16px rather than Artificer's 14px default
+   for tools. */
 body {
-  margin: 0;
-  min-height: 100vh;
-  /* artificer.css sets `body { font-size: var(--t-body-md-size) }` (14px,
-     the tool-surface default) — this site is a document surface, so restore
-     the 16px body size for every descendant via the token, not a raw value
-     patched at each leaf that happened to get noticed. */
   font-size: var(--t-body-lg-size);
+  line-height: var(--t-body-lg-lh);
 }
 
-/* Headlines: JetBrains Mono — the Artificer signature over the sans body. */
-h1, h2, h3, h4 {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  word-spacing: normal;
+.column {
+  max-width: 42rem;
+  margin-inline: auto;
+  padding-inline: var(--s-lg);
 }
 
-/* Chrome reads tighter than prose — drop the body word-spacing on UI shells. */
-header, footer, nav {
-  word-spacing: normal;
+.site-header {
+  padding-top: var(--s-lg);
 }
 
-/* The generic `a` / `a:hover` accent rules now come from artificer.css.
-   The wordmark is an <a> carrying `.whimsy whimsy--brand`, so its glyphs are
-   gradient-filled; suppress artificer's `a:hover` underline so the mark never
-   gains a line under the flowing fill. (Base color is artificer's `.wordmark`;
-   --fg here is harmless belt-and-suspenders should whimsy not paint.) */
+/* The night sky, turned down at Cameron's request (2026-12-26): almost no
+   purple, and fainter stars and sunrise than Artificer's own. The position puts
+   the sunrise beside the title instead of behind it. */
+.sky {
+  --whimsy-dawn-x: 75%;
+  --whimsy-dawn-a: 13%;
+  --whimsy-night-top: color-mix(in oklab, var(--bg-inactive) 92%, var(--brand-purple-fill));
+  --whimsy-sky-opacity: 0.02;
+}
+.sky .whimsy-star {
+  opacity: calc(var(--star-o, 0.6) * 0.6);
+}
+/* The sun's outline has no setting of its own. */
+.sky > .whimsy-sky__stars::after {
+  opacity: 0.5;
+}
+
 .wordmark {
-  color: var(--fg);
+  font-size: var(--t-headline-md-size);
 }
+/* The wordmark is filled with a gradient; an underline would cut across it. */
 .wordmark:hover {
   text-decoration: none;
 }
 
-code, pre, kbd {
-  font-family: var(--font-mono);
+.colophon > .theme-switch {
+  margin-top: var(--s-lg);
 }
-
-:focus-visible {
-  outline: var(--focus-width) solid var(--accent);
-  outline-offset: var(--focus-offset);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition-duration: 0ms !important;
-    animation-duration: 0ms !important;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════
-   frontend-design pass — editorial broadsheet meets terminal.
-   Artificer DNA kept (palette, fonts, dark+paper); craft pushed:
-   paper grain, brand top-rule, one page-load reveal, asymmetric index.
-   ═══════════════════════════════════════════════════════════════════════ */
-
-:root { --grain-opacity: 0.028; }
-:root[data-theme="light"] { --grain-opacity: 0.05; }
-
-/* ::selection (gold fill) now comes from artificer.css. */
-
-/* Paper grain — faint fractal-noise texture for atmosphere. Static; reads as
-   paper tooth in light mode, film grain in dark. Sits below content. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Brand top-rule — gold → purple hairline (Cameron's signature pairing). */
-.topline {
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 2px;
-  z-index: 50;
-  background: linear-gradient(90deg, var(--accent), var(--brand-purple));
-}
-
-/* Content sits above the grain. */
-.shell {
-  position: relative;
-  z-index: 1;
-}
-
-/* ── One orchestrated page-load reveal (staggered) ─────────────────────── */
-@keyframes reveal {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: none; }
-}
-.reveal {
-  animation: reveal 600ms var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 80ms);
-}
-/* Reduced-motion: no motion AND no delayed-invisibility — render as-is. */
-@media (prefers-reduced-motion: reduce) {
-  .reveal { animation: none !important; }
+.colophon > .theme-switch:empty {
+  display: none;
 }
