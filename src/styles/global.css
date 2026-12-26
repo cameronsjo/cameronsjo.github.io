@@ -21,9 +21,21 @@ body {
   padding-top: var(--s-lg);
 }
 
-/* Puts the sunrise beside the title instead of behind it. */
+/* The night sky, turned down at Cameron's request (2026-12-26): almost no
+   purple, and fainter stars and sunrise than Artificer's own. The position puts
+   the sunrise beside the title instead of behind it. */
 .sky {
   --whimsy-dawn-x: 75%;
+  --whimsy-dawn-a: 13%;
+  --whimsy-night-top: color-mix(in oklab, var(--bg-inactive) 92%, var(--brand-purple-fill));
+  --whimsy-sky-opacity: 0.02;
+}
+.sky .whimsy-star {
+  opacity: calc(var(--star-o, 0.6) * 0.6);
+}
+/* The sun's outline has no setting of its own. */
+.sky > .whimsy-sky__stars::after {
+  opacity: 0.5;
 }
 
 .wordmark {

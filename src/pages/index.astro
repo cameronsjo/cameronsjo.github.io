@@ -23,7 +23,7 @@ const slug = (href: string) => href.replace(/^\//, '');
       the keyboard shortcuts. Fed by PROJECTS; hrefs are absolute root paths to
       separate deployments. */}
   <section class="launcher" aria-label="Jump to a destination">
-    <div class="search">
+    <div class="palette__search">
       <label class="launcher__caret" for="launcher-input" aria-hidden="true">›</label>
       <input
         id="launcher-input"
@@ -185,8 +185,6 @@ const slug = (href: string) => href.replace(/^\//, '');
 </script>
 
 <style>
-  /* Artificer 2.0: lines group things, not boxes. The one thing you type into
-     (.search, from Artificer) sits a step down; the list is rows and hairlines. */
   .hero {
     padding: var(--s-2xl) 0;
   }
@@ -201,8 +199,16 @@ const slug = (href: string) => href.replace(/^\//, '');
     margin: 0;
   }
 
+  /* The launcher is a command palette, so the field and its results share one
+     panel in Artificer's palette color. The field is Artificer's
+     .palette__search. Keep its 16px text: iPhones zoom the page in when you
+     tap a field with smaller text, and don't zoom back out. */
   .launcher {
+    --launcher-inset: 14px; /* matches .palette__search */
     margin-top: var(--s-lg);
+    background: var(--bg-sheet);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
   }
   .launcher__caret {
     font-family: var(--font-mono);
@@ -212,7 +218,7 @@ const slug = (href: string) => href.replace(/^\//, '');
 
   /* A phone has no ⌘K. */
   @media (max-width: 640px), (pointer: coarse) {
-    .search > kbd {
+    .palette__search > kbd {
       display: none;
     }
   }
@@ -222,8 +228,8 @@ const slug = (href: string) => href.replace(/^\//, '');
     margin: 0;
     padding: 0;
   }
-  .launcher__list > li {
-    border-bottom: 1px solid var(--border);
+  .launcher__list > li + li {
+    border-top: 1px solid var(--border);
   }
 
   .row {
@@ -231,9 +237,13 @@ const slug = (href: string) => href.replace(/^\//, '');
     grid-template-columns: 16rem 1fr 1rem;
     align-items: baseline;
     gap: var(--s-md);
-    padding: var(--s-md) 0;
+    padding: var(--s-md) var(--launcher-inset);
     color: var(--fg);
     text-decoration: none;
+  }
+  /* The panel clips anything outside it, so the ring goes inside the row. */
+  .row:focus-visible {
+    outline-offset: var(--focus-offset-inset);
   }
   .row:hover,
   .row:focus-visible {
@@ -268,7 +278,7 @@ const slug = (href: string) => href.replace(/^\//, '');
 
   .launcher__empty {
     margin: 0;
-    padding: var(--s-md) 0;
+    padding: var(--s-md) var(--launcher-inset);
     font-size: var(--t-body-md-size);
     color: var(--fg-secondary);
   }

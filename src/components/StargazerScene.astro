@@ -263,6 +263,7 @@ while (stars.length < 40) {
   /* ── Sky ── */
   .scene__star {
     position: absolute;
+    opacity: 0.7;
     width: 2px;
     height: 2px;
     border-radius: var(--radius-pill);
@@ -294,7 +295,7 @@ while (stars.length < 40) {
   .scene__lines :global(line) {
     stroke: var(--accent);
     stroke-width: var(--stroke-hair);
-    opacity: 0.6;
+    opacity: 0.4;
     stroke-dasharray: 1;
     animation: draw 700ms var(--ease);
   }
@@ -304,7 +305,7 @@ while (stars.length < 40) {
     top: 14%;
     width: 5rem;
     height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent));
+    background: linear-gradient(90deg, transparent, var(--fg-secondary));
     opacity: 0;
     rotate: 18deg;
     animation: shoot 17s linear 6s infinite;
@@ -320,6 +321,7 @@ while (stars.length < 40) {
     letter-spacing: 0.4em;
     word-spacing: normal;
     white-space: pre;
+    opacity: 0.7;
   }
   .scene__dots::before {
     content: attr(data-art);
@@ -378,7 +380,7 @@ while (stars.length < 40) {
     width: 100%;
     height: 100%;
     overflow: visible;
-    color: var(--fg-secondary);
+    color: color-mix(in oklab, var(--fg-secondary) 75%, var(--bg));
   }
   .gazer__legs,
   .gazer__mount path {
@@ -411,7 +413,7 @@ while (stars.length < 40) {
 
   @keyframes twinkle {
     50% {
-      opacity: 0.35;
+      opacity: 0.3;
     }
   }
   @keyframes glint {
@@ -438,7 +440,7 @@ while (stars.length < 40) {
       transform: translateX(0);
     }
     1.5% {
-      opacity: 1;
+      opacity: 0.6;
     }
     5% {
       opacity: 0;

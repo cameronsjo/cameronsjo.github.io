@@ -13,8 +13,12 @@ theme switch and the page title have no styles.
 
 - The theme button in the header is now `.theme-switch`, last on the page.
 - The page title is `.t-display`. The role moved to a small line above it.
-- The launcher lost its box. The search field is Artificer's `.search`; the
-  list is rows with a line under each.
+- The launcher keeps one panel, in Artificer's palette color (`--bg-sheet`),
+  around the field and its results. An earlier draft dropped the panel for
+  `.search` and bare rows, and Cameron found that it broke the palette
+  (2026-12-26). The field is `.palette__search`, not `.search`: `.search` is
+  14px, and iPhones zoom the page in on a field under 16px.
+  `npm run check:launcher` now fails if the field goes under 16px.
 
 **Dropped from this repo.**
 
@@ -29,6 +33,10 @@ theme switch and the page title have no styles.
 `.whimsy-sky--dawn`) behind the header and title. Dark mode only. A short script
 in `BaseLayout.astro` hides the stars that touch the text, because one beside a
 word reads as a stray dot. Artificer has no option for that.
+
+**Turned down.** Cameron found the sky's colors too strong (2026-12-26), so
+`.sky` in `global.css` takes out nearly all the purple and fades the stars and
+the sunrise below Artificer's own levels.
 
 **Sploot at a telescope.** `StargazerScene.astro` closes the page. Cameron asked
 for it, with motion, on 2026-12-26, so it overrides two Artificer rules: Sploot

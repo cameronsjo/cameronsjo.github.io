@@ -73,6 +73,31 @@ const assert = require('node:assert/strict');
       console.log({ width, total, keyboardFocus: true, emptyState: true, overflow: false });
       await page.close();
     }
+    // By touch, at phone size: tap the field, type, and go to a result by tap
+    // and by the keyboard's Return key.
+    for (const pick of ['tap', 'Enter']) {
+      const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+      const page = await phone.newPage();
+      await page.route('https://**', route => route.abort());
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      const input = page.getByRole('textbox', { name: 'Filter destinations' });
+      await input.tap();
+      assert(await input.evaluate(el => document.activeElement === el));
+      // iPhones zoom the page in on a focused field under 16px and don't zoom
+      // back out. No desktop browser does this, so check the size itself.
+      const size = await input.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+      assert(size >= 16, `The field's text is ${size}px, so iPhones will zoom the page. Keep it at 16px or more.`);
+      const result = page.getByRole('list', { name: 'Destinations' }).getByRole('link').last();
+      const href = await result.getAttribute('href');
+      await input.fill(await result.getAttribute('data-search'));
+      const first = page.getByRole('list', { name: 'Destinations' }).getByRole('link').first();
+      assert.equal(await first.getAttribute('href'), href);
+      const request = page.waitForRequest(r => r.isNavigationRequest() && new URL(r.url()).pathname.startsWith(href));
+      await (pick === 'tap' ? first.tap() : input.press('Enter'));
+      await request;
+      console.log({ phone: pick, fieldPx: size, opened: href });
+      await phone.close();
+    }
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(url, { waitUntil: 'domcontentloaded' });
