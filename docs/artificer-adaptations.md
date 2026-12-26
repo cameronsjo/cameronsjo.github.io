@@ -30,6 +30,12 @@ theme switch and the page title have no styles.
 in `BaseLayout.astro` hides the stars that touch the text, because one beside a
 word reads as a stray dot. Artificer has no option for that.
 
+**Sploot at a telescope.** `StargazerScene.astro` closes the page. Cameron asked
+for it, with motion, on 2026-12-26, so it overrides two Artificer rules: Sploot
+is static, and new poses belong in `artificer-sploot.js`. If it stays, the pose
+should move upstream. It stops off screen, and is a still picture with reduced
+motion or without JavaScript.
+
 **Kept local.** `.row`: Artificer's `.list-group__item` is one line and has no
 name and description layout.
 

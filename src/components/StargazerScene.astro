@@ -1,0 +1,500 @@
+---
+// The page foot: Sploot the corgi at a telescope on a small dot planet.
+//
+// It is scenery, so all of it is hidden from screen readers and holds no words.
+// Without JavaScript, or with reduced motion on, it is a finished still picture.
+//
+// With motion on:
+//   - Every few seconds the telescope swings to one of the stars, and that star
+//     glints gold.
+//   - Sploot's ears twitch, a few stars twinkle, and a shooting star passes now
+//     and then.
+//   - Tap or click the sky: Sploot turns to face the spot, hops, and finds a
+//     star there. Each new star joins the last one, so taps draw a constellation.
+// Everything stops while the scene is off screen.
+//
+// Self-contained: it needs only @cameronsjo/artificer, so another site can copy
+// this one file.
+import '@cameronsjo/artificer/sploot.js';
+
+const { toGlyphs } = (globalThis as any).ArtificerSploot as {
+  toGlyphs(grid: string[]): string[];
+};
+
+// Sploot's side view with the head held high. The ears
+// are separate layers so they can twitch. `#` is a pixel.
+const BODY = [
+  '..............................',
+  '..............................',
+  '...................#######....',
+  '...................##.######..',
+  '..................###########.',
+  '....#####################.....',
+  '.#######################......',
+  '########################......',
+  '.########################.....',
+  '...##..##..........##..##.....',
+];
+const EARS_UP = ['....................#...#.....', '...................###.###....'];
+const EARS_BACK = ['..............................', '..................###.###.....'];
+
+/** A small seeded random source, so every build draws the same sky. */
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** The top `rows` rows of a dot-matrix sphere: big dots on the rim, small inside. */
+function dotSphere(r: number, rows: number, seed: number, shadow?: [number, number]) {
+  const rand = seeded(seed);
+  const half = Math.ceil(Math.sqrt(r * r - Math.max(0, r - rows + 1) ** 2));
+  const out: string[] = [];
+  for (let y = -r; y < -r + rows; y++) {
+    let line = '';
+    for (let x = -half; x <= half; x++) {
+      const d = Math.hypot(x, y);
+      const rim = Math.hypot(x, y - 1) > r + 0.35 || (shadow && d > r - 0.75);
+      const dark = shadow && Math.hypot(x - shadow[0] * r, y - shadow[1] * r) <= r;
+      if (d > r + 0.35 || dark) line += ' ';
+      else if (rim) line += '●';
+      else line += rand() < 0.08 ? '●' : rand() < 0.35 ? '•' : '·';
+    }
+    out.push(line);
+  }
+  return out.join('\n');
+}
+const GROUND = dotSphere(110, 7, 7);
+const MOON = dotSphere(5, 11, 3, [0.55, -0.25]);
+
+// Background stars, kept above the ground and away from Sploot.
+const rand = seeded(29);
+const stars: { x: number; y: number; big: boolean; delay: number }[] = [];
+while (stars.length < 40) {
+  const x = Math.round(rand() * 1000) / 10;
+  const y = Math.round((4 + rand() * 66) * 10) / 10;
+  const star = { x, y, big: rand() < 0.22, delay: Math.round(rand() * 60) / 10 };
+  if (Math.abs(x - 50) < 24 && y > 26) continue;
+  stars.push(star);
+}
+---
+
+<div class="scene" aria-hidden="true" data-stargazer>
+  {
+    stars.map((s) => (
+      <span
+        class={s.big ? 'scene__star scene__star--big' : 'scene__star'}
+        style={`left:${s.x}%;top:${s.y}%;--delay:${s.delay}s`}
+      ></span>
+    ))
+  }
+  <span class="scene__shooting"></span>
+  <span class="scene__dots scene__moon" data-art={MOON}></span>
+  <svg class="scene__lines" width="100%" height="100%"></svg>
+  <span class="scene__dots scene__ground" data-art={GROUND}></span>
+
+  <div class="gazer">
+    <span class="sploot">
+      <span class="sploot__layer sploot__body">{toGlyphs(BODY).join('\n')}</span>
+      <span class="sploot__layer sploot__body gazer__ears">{toGlyphs(EARS_UP).join('\n')}</span>
+      <span class="sploot__layer sploot__body gazer__ears gazer__ears--back">{toGlyphs(EARS_BACK).join('\n')}</span>
+    </span>
+    <svg class="gazer__scope" viewBox="0 0 280 170">
+      <path class="gazer__legs" d="M190 84 L163 170 M190 84 L217 170 M190 84 L190 166"></path>
+      <g class="gazer__mount">
+        <path d="M190 85 L190 180"></path>
+        <circle cx="190" cy="85" r="8"></circle>
+      </g>
+      <g class="gazer__tube">
+        <rect x="128" y="80" width="22" height="10"></rect>
+        <rect x="148" y="76" width="42" height="18"></rect>
+        <rect x="188" y="72" width="56" height="26"></rect>
+        <rect class="gazer__band" x="240" y="68" width="10" height="34"></rect>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script>
+  // One scene per page. See the note at the top of this file for what moves.
+  const scene = document.querySelector<HTMLElement>('[data-stargazer]');
+  if (scene) {
+    const gazer = scene.querySelector<HTMLElement>('.gazer')!;
+    const lines = scene.querySelector<SVGSVGElement>('.scene__lines')!;
+    const sky = Array.from(scene.querySelectorAll<HTMLElement>('.scene__star'));
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    // Outside these angles the tube would hit Sploot or slide off the tripod.
+    const AIM_MIN = 8;
+    const AIM_MAX = 57;
+    const FOUND_MAX = 7;
+    const found: { x: number; y: number; el: HTMLElement; line?: SVGLineElement }[] = [];
+    let timer = 0;
+
+    /** Where Sploot's eye is, as a point inside the scene. */
+    function eye(left: boolean) {
+      const s = scene!.getBoundingClientRect();
+      const g = gazer.getBoundingClientRect();
+      // The eye sits at 130 of 280 across and 85 of 170 down the drawing.
+      const across = (g.width * 130) / 280;
+      return {
+        x: (left ? g.right - across : g.left + across) - s.left,
+        y: g.top + g.height / 2 - s.top,
+      };
+    }
+
+    /** The angle from Sploot's eye up to a spot. */
+    function angleTo(x: number, y: number, left: boolean) {
+      const e = eye(left);
+      const ahead = left ? e.x - x : x - e.x;
+      return (Math.atan2(e.y - y, ahead) * 180) / Math.PI;
+    }
+    function aim(angle: number) {
+      gazer.style.setProperty('--aim', `${Math.min(AIM_MAX, Math.max(AIM_MIN, angle))}deg`);
+    }
+
+    /** Swing to a star the telescope can reach, and make it glint. */
+    function lookAround() {
+      const left = gazer.classList.contains('gazer--left');
+      const box = scene!.getBoundingClientRect();
+      const reachable = sky
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { el, angle: angleTo(r.left - box.left, r.top - box.top, left) };
+        })
+        .filter((s) => s.angle > AIM_MIN && s.angle < AIM_MAX);
+      const pick = reachable[Math.floor(Math.random() * reachable.length)];
+      if (!pick) return;
+      aim(pick.angle);
+      replay(pick.el, 'scene__star--glint');
+    }
+
+    /** Run a one-shot animation class again, even if it is still on. */
+    function replay(el: Element, name: string) {
+      el.classList.remove(name);
+      void (el as HTMLElement).offsetWidth;
+      el.classList.add(name);
+    }
+
+    scene.addEventListener('click', (event) => {
+      const box = scene!.getBoundingClientRect();
+      const x = event.clientX - box.left;
+      const y = event.clientY - box.top;
+      const onSploot = (event.target as Element).closest('.gazer');
+      if (!still.matches) replay(gazer, 'gazer--hop');
+      // On Sploot or the ground: a hop and nothing else.
+      if (onSploot || y > box.height * 0.74) return;
+
+      const left = x < box.width / 2;
+      gazer.classList.toggle('gazer--left', left);
+      aim(angleTo(x, y, left));
+
+      const el = document.createElement('span');
+      el.className = 'scene__found';
+      el.textContent = '+';
+      const at = { x: (x / box.width) * 100, y: (y / box.height) * 100 };
+      el.style.left = `${at.x}%`;
+      el.style.top = `${at.y}%`;
+      scene!.append(el);
+
+      const last = found.at(-1);
+      let line: SVGLineElement | undefined;
+      if (last) {
+        line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', `${last.x}%`);
+        line.setAttribute('y1', `${last.y}%`);
+        line.setAttribute('x2', `${at.x}%`);
+        line.setAttribute('y2', `${at.y}%`);
+        line.setAttribute('pathLength', '1');
+        lines.append(line);
+      }
+      found.push({ ...at, el, line });
+      if (found.length > FOUND_MAX) {
+        found.shift()!.el.remove();
+        found[0].line?.remove();
+        found[0].line = undefined;
+      }
+      schedule(9000);
+    });
+
+    let live = false;
+    function schedule(wait: number) {
+      clearTimeout(timer);
+      if (!live) return;
+      timer = window.setTimeout(() => {
+        lookAround();
+        schedule(5000);
+      }, wait);
+    }
+    function setLive(on: boolean) {
+      live = on && !still.matches;
+      scene!.classList.toggle('scene--live', live);
+      schedule(1200);
+    }
+    let onScreen = false;
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      setLive(onScreen);
+    }).observe(scene);
+    still.addEventListener('change', () => setLive(onScreen));
+  }
+</script>
+
+<style>
+  @property --aim {
+    syntax: '<angle>';
+    inherits: true;
+    initial-value: 34deg;
+  }
+
+  .scene {
+    position: relative;
+    height: clamp(20rem, 40vw, 24rem);
+    overflow: hidden;
+    color: var(--fg-disabled);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* ── Sky ── */
+  .scene__star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background: currentColor;
+    animation: twinkle 5s var(--ease) var(--delay) infinite;
+  }
+  .scene__star--big {
+    width: 4px;
+    height: 4px;
+  }
+  .scene__star--glint {
+    animation: glint 2.4s var(--ease) 1.2s;
+  }
+  /* The script adds these, so they need :global to be styled. */
+  .scene :global(.scene__found) {
+    position: absolute;
+    translate: -50% -50%;
+    font: 700 var(--t-headline-md-size) / 1 var(--font-mono);
+    letter-spacing: 0;
+    color: var(--accent);
+    pointer-events: none;
+    animation: found var(--dur-max) var(--ease);
+  }
+  .scene__lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .scene__lines :global(line) {
+    stroke: var(--accent);
+    stroke-width: var(--stroke-hair);
+    opacity: 0.6;
+    stroke-dasharray: 1;
+    animation: draw 700ms var(--ease);
+  }
+  .scene__shooting {
+    position: absolute;
+    left: 12%;
+    top: 14%;
+    width: 5rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent));
+    opacity: 0;
+    rotate: 18deg;
+    animation: shoot 17s linear 6s infinite;
+  }
+
+  /* Dot art is generated content, not page text, so contrast checkers don't
+     read scenery as a sentence. The added letter-spacing makes the grid square. */
+  .scene__dots {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.4em;
+    word-spacing: normal;
+    white-space: pre;
+  }
+  .scene__dots::before {
+    content: attr(data-art);
+  }
+  .scene__moon {
+    right: 24%;
+    top: 9%;
+  }
+  .scene__ground {
+    left: 50%;
+    bottom: 0;
+    translate: -50% 0;
+  }
+
+  /* ── Sploot and the telescope ──
+     Everything here is sized in em from Artificer's own Sploot sizes, so the
+     two stay lined up. */
+  .gazer {
+    --sploot-size: 1.25rem;
+    --sploot-pitch: 1.625rem;
+    position: absolute;
+    left: 50%;
+    bottom: 4.55rem;
+    width: 14em;
+    height: 8.5em;
+    font-size: var(--sploot-size);
+    translate: -50% 0;
+    cursor: pointer;
+    transition: --aim 1.4s var(--ease);
+  }
+  .gazer--left {
+    scale: -1 1;
+  }
+  .gazer .sploot {
+    --sploot-size: inherit;
+    --sploot-pitch: inherit;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    animation: none;
+  }
+  .gazer--hop .sploot {
+    animation: hop var(--dur-max) var(--ease);
+  }
+  .gazer__ears {
+    animation: ears-up 9s steps(1) 3s infinite;
+  }
+  .gazer__ears--back {
+    opacity: 0;
+    animation-name: ears-back;
+  }
+
+  .gazer__scope {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    color: var(--fg-secondary);
+  }
+  .gazer__legs,
+  .gazer__mount path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4;
+  }
+  .gazer__mount circle,
+  .gazer__tube rect {
+    fill: currentColor;
+  }
+  .gazer__tube .gazer__band {
+    fill: var(--accent);
+  }
+  /* The tube turns around the eyepiece, so it never leaves Sploot's eye. The
+     tripod head slides up and down to stay under it (60 is the distance from
+     the eyepiece to the tripod). */
+  .gazer__tube {
+    transform-origin: 130px 85px;
+    transform: rotate(calc(-1 * var(--aim)));
+  }
+  .gazer__mount {
+    transform: translateY(calc(-60px * tan(var(--aim))));
+  }
+
+  /* Still until the script says the scene is on screen and motion is welcome. */
+  .scene:not(.scene--live) :is(.scene__star, .scene__shooting, .gazer__ears) {
+    animation-play-state: paused;
+  }
+
+  @keyframes twinkle {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes glint {
+    30% {
+      background: var(--accent);
+      scale: 3;
+    }
+  }
+  @keyframes found {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes shoot {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    1.5% {
+      opacity: 1;
+    }
+    5% {
+      opacity: 0;
+      transform: translateX(14rem);
+    }
+  }
+  @keyframes hop {
+    45% {
+      transform: translateY(-0.35em);
+    }
+  }
+  @keyframes ears-up {
+    0%,
+    2%,
+    4% {
+      opacity: 1;
+    }
+    1%,
+    3% {
+      opacity: 0;
+    }
+  }
+  @keyframes ears-back {
+    0%,
+    2%,
+    4% {
+      opacity: 0;
+    }
+    1%,
+    3% {
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .scene__dots {
+      font-size: 0.5rem;
+    }
+    .scene__moon {
+      right: 8%;
+    }
+    .gazer {
+      --sploot-size: 0.9375rem;
+      --sploot-pitch: 1.1875rem;
+      bottom: 3.3rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene :global(*) {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+  @media print {
+    .scene {
+      display: none;
+    }
+  }
+</style>
