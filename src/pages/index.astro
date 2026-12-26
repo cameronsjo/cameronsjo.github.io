@@ -13,10 +13,12 @@ const slug = (href: string) => href.replace(/^\//, '');
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
-  <div class="hero" slot="hero">
+  {/* A labelled section, because the sky band sits outside <main> and all
+      content needs a landmark. */}
+  <section class="hero" slot="hero" aria-labelledby="page-title">
     <p class="hero__role">{SITE_ROLE}</p>
-    <h1 class="t-display">{SITE_TAGLINE}</h1>
-  </div>
+    <h1 id="page-title" class="t-display">{SITE_TAGLINE}</h1>
+  </section>
 
   {/* The launcher: type to filter, or read down the list. Without JavaScript it
       is a plain list of working links; the script below adds the filtering and
