@@ -52,15 +52,15 @@ Every destination remains usable without JavaScript.
 |------|---------|
 | `src/pages/index.astro` | The landing — hero, bio, properties list |
 | `src/consts.ts` | `PROJECTS` list + title/wordmark/description |
-| `src/layouts/BaseLayout.astro` | Topline, grain shell, theme script, Header/Footer |
-| `src/components/` | Head/SEO, header (base-less nav), footer |
+| `src/layouts/BaseLayout.astro` | Night sky band, theme script, Header/Footer |
+| `src/components/` | Head/SEO, header, footer, and the Sploot scene at the foot |
 | `src/styles/global.css` | Tailwind v4 + Artificer tokens + editorial composition layer |
 | `src/styles/whimsy.css` | Artificer whimsy layer (mirrored from canonical `artificer-design-system/src/artificer-whimsy.css`) |
 | `src/fonts/` | Self-hosted iA Writer Quattro S + JetBrains Mono (WOFF2), from the canonical bundle |
 | `CLAUDE.md` | Artificer house rules (consumer-scoped — see the preamble) |
 
 Styling follows the [Artificer](https://github.com/cameronsjo) design system —
-dark-default with a paper light mode (toggle in the header, persisted to
+dark-default with a paper light mode (switch at the foot of the page, persisted to
 `localStorage` under `artificer.theme`), mono headlines over a humanist-sans
 body, gold accent. The treatment is **mirrored, not depended on** — the same
 pattern the blog uses. Rationale and the dogfooding feedback it surfaced live in

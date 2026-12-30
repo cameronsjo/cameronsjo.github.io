@@ -3,6 +3,50 @@
 How this project bends the Artificer design system, and why. Each entry mirrors a
 feedback issue filed upstream.
 
+## 2026-12-26: 0.29.1 to 2.0 (unreleased)
+
+Artificer 2.0 is merged upstream but not on npm yet, so `package.json` still
+says `^0.29.1`. **Bump it to the 2.0 release before merging.** On 0.29.1 the
+theme switch and the page title have no styles.
+
+**From the upgrade notes.**
+
+- The theme button in the header is now `.theme-switch`, last on the page.
+- The page title is `.t-display`. The role moved to a small line above it.
+- The launcher keeps one panel, in Artificer's palette color (`--bg-sheet`),
+  around the field and its results. An earlier draft dropped the panel for
+  `.search` and bare rows, and Cameron found that it broke the palette
+  (2026-12-26). The field is `.palette__search`, not `.search`: `.search` is
+  14px, and iPhones zoom the page in on a field under 16px.
+  `npm run check:launcher` now fails if the field goes under 16px.
+
+**Dropped from this repo.**
+
+- The `01` to `07` row numbers. They carried no information.
+- The 600ms page-load reveal. Artificer allows 300ms and never animates arrival.
+- The hand-made paper grain and the gold and purple line across the top. The
+  sky replaces both, and Artificer allows one of these per page.
+- The `html`, heading, `code` and `:focus-visible` rules in `global.css`. They
+  overrode Artificer's own.
+
+**Added.** The shared night sky with a sunrise (`data-whimsy="sky"`,
+`.whimsy-sky--dawn`) behind the header and title. Dark mode only. A short script
+in `BaseLayout.astro` hides the stars that touch the text, because one beside a
+word reads as a stray dot. Artificer has no option for that.
+
+**Turned down.** Cameron found the sky's colors too strong (2026-12-26), so
+`.sky` in `global.css` takes out nearly all the purple and fades the stars and
+the sunrise below Artificer's own levels.
+
+**Sploot at a telescope.** `StargazerScene.astro` closes the page. Cameron asked
+for it, with motion, on 2026-12-26, so it overrides two Artificer rules: Sploot
+is static, and new poses belong in `artificer-sploot.js`. If it stays, the pose
+should move upstream. It stops off screen, and is a still picture with reduced
+motion or without JavaScript.
+
+**Kept local.** `.row`: Artificer's `.list-group__item` is one line and has no
+name and description layout.
+
 ## 2026-10-12 — 0.22.1 → 0.27.0, launcher polish
 
 **Ledger walk.** `primitives.json` at 0.27.0 records one breaking event in the
