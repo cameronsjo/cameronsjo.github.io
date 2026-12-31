@@ -56,12 +56,6 @@ export const PROJECTS: Project[] = [
     href: '/spec-compare',
   },
   {
-    title: 'Understanding Claude Code',
-    blurb:
-      'Claude Code, concept by concept — forks, subagents, and the ideas that catch people.',
-    href: '/understanding-claude-code',
-  },
-  {
     // A separate project Pages site (cameronsjo/artificer) mounted at
     // /artificer/ — it owns this path and shadows any in-site route here.
     // No trailing slash, like every other href: slug() renders the href as
